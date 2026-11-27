@@ -96,7 +96,7 @@ test('unavailable or malformed storage does not throw', () => {
   assert.equal(model.read({ getItem: () => '{bad json' }, 'result'), null);
 });
 
-test('location comes from the browser time zone without any network request', () => {
+test('the country field holds the browser time zone without any network request', () => {
   const run = timeZone => {
     let fetched = false;
     const sandbox = { window: {}, navigator: { userAgent: 'test' }, localStorage: { removeItem() {}, getItem() { return null; }, setItem() {} },
@@ -106,8 +106,7 @@ test('location comes from the browser time zone without any network request', ()
     assert.equal(fetched, false);
     return plain(sandbox.getLocationPayload());
   };
-  assert.deepEqual(run('Asia/Taipei'), { country: 'Taiwan', city: 'unknown', timeZone: 'Asia/Taipei' });
-  assert.equal(run('Asia/Hong_Kong').country, 'Hong Kong');
-  assert.deepEqual(run('Etc/UTC'), { country: 'unknown', city: 'unknown', timeZone: 'Etc/UTC' });
-  assert.deepEqual(run(undefined), { country: 'unknown', city: 'unknown', timeZone: 'unknown' });
+  assert.deepEqual(run('Asia/Taipei'), { country: 'Asia/Taipei', city: 'unknown' });
+  assert.deepEqual(run('Etc/UTC'), { country: 'Etc/UTC', city: 'unknown' });
+  assert.deepEqual(run(undefined), { country: 'unknown', city: 'unknown' });
 });
