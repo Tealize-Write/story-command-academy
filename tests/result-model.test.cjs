@@ -95,3 +95,19 @@ test('unavailable or malformed storage does not throw', () => {
   assert.doesNotThrow(() => model.remove(null, 'result'));
   assert.equal(model.read({ getItem: () => '{bad json' }, 'result'), null);
 });
+
+test('location comes from the browser time zone without any network request', () => {
+  const run = timeZone => {
+    let fetched = false;
+    const sandbox = { window: {}, navigator: { userAgent: 'test' }, localStorage: { removeItem() {}, getItem() { return null; }, setItem() {} },
+      fetch: () => { fetched = true; }, Intl: { DateTimeFormat: () => ({ resolvedOptions: () => ({ timeZone }) }) } };
+    vm.createContext(sandbox);
+    vm.runInContext(fs.readFileSync('js/config.example.js', 'utf8'), sandbox);
+    assert.equal(fetched, false);
+    return plain(sandbox.getLocationPayload());
+  };
+  assert.deepEqual(run('Asia/Taipei'), { country: 'Taiwan', city: 'unknown', timeZone: 'Asia/Taipei' });
+  assert.equal(run('Asia/Hong_Kong').country, 'Hong Kong');
+  assert.deepEqual(run('Etc/UTC'), { country: 'unknown', city: 'unknown', timeZone: 'Etc/UTC' });
+  assert.deepEqual(run(undefined), { country: 'unknown', city: 'unknown', timeZone: 'unknown' });
+});
